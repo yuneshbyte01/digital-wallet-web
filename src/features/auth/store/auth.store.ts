@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { ROLES, type Role } from '@/shared/constants/app.constants'
+import { type Role } from '@/shared/constants/app.constants'
 
 interface User {
   id: string
