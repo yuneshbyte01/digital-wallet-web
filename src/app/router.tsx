@@ -4,6 +4,7 @@ import { RoleGuard } from '@/shared/components/guards/RoleGuard'
 import { AppLayout } from '@/shared/components/layout/AppLayout'
 import { AuthLayout } from '@/shared/components/layout/AuthLayout'
 import { ROLES } from '@/shared/constants/app.constants'
+import { useAuthStore } from '@/features/auth/store/auth.store'
 
 import LoginPage from '@/features/auth/pages/LoginPage'
 import RegisterPage from '@/features/auth/pages/RegisterPage'
@@ -20,8 +21,15 @@ import AuditLogsPage from '@/features/admin/pages/AuditLogsPage'
 import FlaggedAccountsPage from '@/features/admin/pages/FlaggedAccountsPage'
 import NotFoundPage from '@/shared/components/NotFoundPage'
 
+function RootRedirect() {
+  const user = useAuthStore((state) => state.user)
+  if (user?.role === ROLES.ADMIN) return <Navigate to="/admin/users" replace />
+  if (user?.role === ROLES.COMPLIANCE_OFFICER) return <Navigate to="/compliance/audit-logs" replace />
+  return <Navigate to="/dashboard" replace />
+}
+
 export const router = createBrowserRouter([
-  // ── Public routes ────────────────────────────────────────────────────────
+  // ── Public routes ──────────────────────────────────────────────────────
   {
     element: <AuthLayout />,
     children: [
@@ -30,21 +38,22 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Authenticated routes ─────────────────────────────────────────────────
+  // ── Authenticated routes ───────────────────────────────────────────────
   {
     element: <ProtectedRoute />,
     children: [
       {
         element: <AppLayout />,
         children: [
-          { path: '/dashboard',      element: <DashboardPage /> },
-          { path: '/wallet',         element: <WalletPage /> },
-          { path: '/transfers',      element: <TransferPage /> },
-          { path: '/transfers/:id',  element: <TransferDetailPage /> },
-          { path: '/statements',     element: <StatementPage /> },
-          { path: '/profile',        element: <ProfilePage /> },
+          // User routes
+          { path: '/dashboard',     element: <DashboardPage /> },
+          { path: '/wallet',        element: <WalletPage /> },
+          { path: '/transfers',     element: <TransferPage /> },
+          { path: '/transfers/:id', element: <TransferDetailPage /> },
+          { path: '/statements',    element: <StatementPage /> },
+          { path: '/profile',       element: <ProfilePage /> },
 
-          // ── Admin ──────────────────────────────────────────────────────
+          // Admin routes
           {
             element: <RoleGuard allowedRoles={[ROLES.ADMIN]} />,
             children: [
@@ -54,7 +63,7 @@ export const router = createBrowserRouter([
             ],
           },
 
-          // ── Compliance ─────────────────────────────────────────────────
+          // Compliance routes
           {
             element: <RoleGuard allowedRoles={[ROLES.COMPLIANCE_OFFICER]} />,
             children: [
@@ -67,7 +76,7 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // ── Redirects & catch-all ────────────────────────────────────────────────
-  { path: '/',  element: <Navigate to="/dashboard" replace /> },
+  // ── Root redirect & catch-all ──────────────────────────────────────────
+  { path: '/',  element: <RootRedirect /> },
   { path: '*',  element: <NotFoundPage /> },
 ])

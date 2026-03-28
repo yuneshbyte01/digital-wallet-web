@@ -22,7 +22,14 @@ export function useLogin() {
         kycStatus: 'PENDING',
         status: 'ACTIVE',
       })
-      navigate('/dashboard', { replace: true })
+      // Redirect based on role
+      if (res.role === 'ADMIN') {
+        navigate('/admin/users', { replace: true })
+      } else if (res.role === 'COMPLIANCE_OFFICER') {
+        navigate('/compliance/audit-logs', { replace: true })
+      } else {
+        navigate('/dashboard', { replace: true })
+      }
     },
     onError: (err: Error & { status?: number }) => {
       if (err.status === 423) {

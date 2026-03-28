@@ -4,13 +4,14 @@ import {
   faGaugeHigh,
   faWallet,
   faPaperPlane,
-  faClockRotateLeft,
   faFileArrowDown,
   faUser,
   faShieldHalved,
   faScaleBalanced,
   faFlag,
   faArrowRightFromBracket,
+  faUsers,
+  faClockRotateLeft,
 } from '@fortawesome/free-solid-svg-icons'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { ROLES } from '@/shared/constants/app.constants'
@@ -24,6 +25,12 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
       : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
   )
 
+const sectionLabel = (text: string) => (
+  <div className="pt-3 pb-1 px-3">
+    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{text}</p>
+  </div>
+)
+
 export function Sidebar() {
   const { user, logout } = useAuthStore()
   const navigate = useNavigate()
@@ -32,6 +39,10 @@ export function Sidebar() {
     logout()
     navigate('/login', { replace: true })
   }
+
+  const isAdmin       = user?.role === ROLES.ADMIN
+  const isCompliance  = user?.role === ROLES.COMPLIANCE_OFFICER
+  const isUser        = user?.role === ROLES.USER
 
   return (
     <aside className="w-60 min-h-screen bg-white border-r border-slate-100 flex flex-col">
@@ -43,37 +54,39 @@ export function Sidebar() {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1">
-        <NavLink to="/dashboard" className={navLinkClass}>
-          <FontAwesomeIcon icon={faGaugeHigh} className="w-4 h-4" />
-          Dashboard
-        </NavLink>
-        <NavLink to="/wallet" className={navLinkClass}>
-          <FontAwesomeIcon icon={faWallet} className="w-4 h-4" />
-          Wallet
-        </NavLink>
-        <NavLink to="/transfers" className={navLinkClass}>
-          <FontAwesomeIcon icon={faPaperPlane} className="w-4 h-4" />
-          Transfer
-        </NavLink>
-        <NavLink to="/statements" className={navLinkClass}>
-          <FontAwesomeIcon icon={faFileArrowDown} className="w-4 h-4" />
-          Statements
-        </NavLink>
-        <NavLink to="/profile" className={navLinkClass}>
-          <FontAwesomeIcon icon={faUser} className="w-4 h-4" />
-          Profile
-        </NavLink>
 
-        {/* Admin section */}
-        {user?.role === ROLES.ADMIN && (
+        {/* Regular user navigation */}
+        {isUser && (
           <>
-            <div className="pt-3 pb-1 px-3">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                Admin
-              </p>
-            </div>
+            <NavLink to="/dashboard" className={navLinkClass}>
+              <FontAwesomeIcon icon={faGaugeHigh} className="w-4 h-4" />
+              Dashboard
+            </NavLink>
+            <NavLink to="/wallet" className={navLinkClass}>
+              <FontAwesomeIcon icon={faWallet} className="w-4 h-4" />
+              Wallet
+            </NavLink>
+            <NavLink to="/transfers" className={navLinkClass}>
+              <FontAwesomeIcon icon={faPaperPlane} className="w-4 h-4" />
+              Transfer
+            </NavLink>
+            <NavLink to="/statements" className={navLinkClass}>
+              <FontAwesomeIcon icon={faFileArrowDown} className="w-4 h-4" />
+              Statements
+            </NavLink>
+            <NavLink to="/profile" className={navLinkClass}>
+              <FontAwesomeIcon icon={faUser} className="w-4 h-4" />
+              Profile
+            </NavLink>
+          </>
+        )}
+
+        {/* Admin navigation */}
+        {isAdmin && (
+          <>
+            {sectionLabel('Admin')}
             <NavLink to="/admin/users" className={navLinkClass}>
-              <FontAwesomeIcon icon={faShieldHalved} className="w-4 h-4" />
+              <FontAwesomeIcon icon={faUsers} className="w-4 h-4" />
               Users
             </NavLink>
             <NavLink to="/admin/wallets" className={navLinkClass}>
@@ -84,17 +97,17 @@ export function Sidebar() {
               <FontAwesomeIcon icon={faClockRotateLeft} className="w-4 h-4" />
               Transfers
             </NavLink>
+            <NavLink to="/profile" className={navLinkClass}>
+              <FontAwesomeIcon icon={faUser} className="w-4 h-4" />
+              Profile
+            </NavLink>
           </>
         )}
 
-        {/* Compliance section */}
-        {user?.role === ROLES.COMPLIANCE_OFFICER && (
+        {/* Compliance navigation */}
+        {isCompliance && (
           <>
-            <div className="pt-3 pb-1 px-3">
-              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                Compliance
-              </p>
-            </div>
+            {sectionLabel('Compliance')}
             <NavLink to="/compliance/audit-logs" className={navLinkClass}>
               <FontAwesomeIcon icon={faScaleBalanced} className="w-4 h-4" />
               Audit Logs
@@ -103,8 +116,13 @@ export function Sidebar() {
               <FontAwesomeIcon icon={faFlag} className="w-4 h-4" />
               Flagged Accounts
             </NavLink>
+            <NavLink to="/profile" className={navLinkClass}>
+              <FontAwesomeIcon icon={faUser} className="w-4 h-4" />
+              Profile
+            </NavLink>
           </>
         )}
+
       </nav>
 
       {/* User + Logout */}
