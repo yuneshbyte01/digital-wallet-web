@@ -1,0 +1,68 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '@/shared/lib/queryKeys'
+import { profileService } from '../services/profile.service'
+import { useToast } from '@/shared/hooks/useToast'
+import { useAuthStore } from '@/features/auth/store/auth.store'
+import type { KycRequest, UpdateProfileRequest } from '../types/profile.types'
+
+export function useProfile() {
+  return useQuery({
+    queryKey: queryKeys.user.me(),
+    queryFn: () => profileService.getMyProfile(),
+  })
+}
+
+export function useUpdateProfile() {
+  const queryClient = useQueryClient()
+  const { setUser } = useAuthStore()
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (data: UpdateProfileRequest) => profileService.updateProfile(data),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.me() })
+      setUser({
+        id: res.id,
+        email: res.email,
+        fullName: res.fullName,
+        role: res.role as never,
+        kycStatus: res.kycStatus,
+        status: res.status,
+      })
+      toast.success('Profile updated successfully')
+    },
+    onError: () => {
+      toast.error('Failed to update profile')
+    },
+  })
+}
+
+export function useSetPin() {
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (data: { pin: string }) => profileService.setPin(data),
+    onSuccess: () => {
+      toast.success('PIN set successfully')
+    },
+    onError: () => {
+      toast.error('Failed to set PIN — please try again')
+    },
+  })
+}
+
+export function useSubmitKyc() {
+  const queryClient = useQueryClient()
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (data: KycRequest) => profileService.submitKyc(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.me() })
+      toast.success('KYC submitted — pending verification')
+    },
+    onError: () => {
+      toast.error('Failed to submit KYC — please try again')
+    },
+  })
+}
