@@ -1,1 +1,5 @@
-export default function RegisterPage() { return <div>Register</div> }
+import { RegisterForm } from '../components/RegisterForm'
+
+export default function RegisterPage() {
+  return <RegisterForm />
+}
