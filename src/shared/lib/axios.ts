@@ -21,7 +21,7 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 )
 
-// ── Response interceptor — silent token refresh on 401 ───────────────────
+// ── Response interceptor — silent token refresh on 401/403 ───────────────
 let isRefreshing = false
 let failedQueue: Array<{
   resolve: (token: string) => void
@@ -40,11 +40,14 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config
+    const status = error.response?.status
 
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    // Only attempt refresh on 401 or 403, and only once per request
+    if ((status !== 401 && status !== 403) || originalRequest._retry) {
       return Promise.reject(normaliseError(error))
     }
 
+    // Queue requests while a refresh is already in flight
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject })
@@ -61,6 +64,7 @@ apiClient.interceptors.response.use(
 
     const { refreshToken, setTokens, logout } = useAuthStore.getState()
 
+    // No refresh token — log out immediately
     if (!refreshToken) {
       logout()
       window.location.href = '/login'
@@ -68,6 +72,7 @@ apiClient.interceptors.response.use(
     }
 
     try {
+      // Use plain axios to avoid interceptor loop
       const { data } = await axios.post(
         `${import.meta.env.VITE_API_BASE_URL}/auth/refresh`,
         { refreshToken }
@@ -76,16 +81,21 @@ apiClient.interceptors.response.use(
       const newAccessToken = data.data.accessToken
       const newRefreshToken = data.data.refreshToken
 
+      // Update store with new tokens
       setTokens(newAccessToken, newRefreshToken)
+
+      // Unblock queued requests
       processQueue(null, newAccessToken)
 
+      // Replay original request with new token
       originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
       return apiClient(originalRequest)
-    } catch (refreshError) {
-      processQueue(refreshError, null)
+    } catch {
+      // Refresh failed — session is dead, log out
+      processQueue(null, null)
       logout()
       window.location.href = '/login'
-      return Promise.reject(refreshError)
+      return Promise.reject(new Error('Session expired — please log in again'))
     } finally {
       isRefreshing = false
     }
