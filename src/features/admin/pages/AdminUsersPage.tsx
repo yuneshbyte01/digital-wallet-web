@@ -7,7 +7,7 @@ import { useDebounce } from '@/shared/hooks/useDebounce'
 
 export default function AdminUsersPage() {
   const [search, setSearch] = useState('')
-  const _debouncedSearch = useDebounce(search, 500)
+  useDebounce(search, 500)
   const { page, setPage } = usePagination(0)
   const { data, isLoading } = useAdminUsers(page)
 

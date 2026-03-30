@@ -6,7 +6,6 @@ import {
   faPaperPlane,
   faFileArrowDown,
   faUser,
-  faShieldHalved,
   faScaleBalanced,
   faFlag,
   faArrowRightFromBracket,
