@@ -12,6 +12,13 @@ export function useProfile() {
   })
 }
 
+export function useKyc() {
+  return useQuery({
+    queryKey: ['kyc', 'me'],
+    queryFn: () => profileService.getKyc(),
+  })
+}
+
 export function useUpdateProfile() {
   const queryClient = useQueryClient()
   const { setUser } = useAuthStore()
@@ -31,9 +38,7 @@ export function useUpdateProfile() {
       })
       toast.success('Profile updated successfully')
     },
-    onError: () => {
-      toast.error('Failed to update profile')
-    },
+    onError: () => toast.error('Failed to update profile'),
   })
 }
 
@@ -42,12 +47,8 @@ export function useSetPin() {
 
   return useMutation({
     mutationFn: (data: { pin: string }) => profileService.setPin(data),
-    onSuccess: () => {
-      toast.success('PIN set successfully')
-    },
-    onError: () => {
-      toast.error('Failed to set PIN — please try again')
-    },
+    onSuccess: () => toast.success('PIN set successfully'),
+    onError: () => toast.error('Failed to set PIN'),
   })
 }
 
@@ -59,10 +60,33 @@ export function useSubmitKyc() {
     mutationFn: (data: KycRequest) => profileService.submitKyc(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.user.me() })
+      queryClient.invalidateQueries({ queryKey: ['kyc', 'me'] })
       toast.success('KYC submitted — pending verification')
     },
-    onError: () => {
-      toast.error('Failed to submit KYC — please try again')
+    onError: () => toast.error('Failed to submit KYC'),
+  })
+}
+
+export function useUploadProfilePhoto() {
+  const queryClient = useQueryClient()
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (file: File) => profileService.uploadProfilePhoto(file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.me() })
+      toast.success('Profile photo uploaded')
     },
+    onError: () => toast.error('Failed to upload photo — max 5MB, JPEG or PNG only'),
+  })
+}
+
+export function useUploadDocumentPhoto() {
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (file: File) => profileService.uploadDocumentPhoto(file),
+    onSuccess: () => toast.success('Document photo uploaded'),
+    onError: () => toast.error('Failed to upload document — max 5MB, JPEG/PNG/PDF only'),
   })
 }

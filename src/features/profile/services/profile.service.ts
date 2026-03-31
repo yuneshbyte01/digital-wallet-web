@@ -1,6 +1,7 @@
 import apiClient from '@/shared/lib/axios'
 import type {
   ApiResponse,
+  KycDetails,
   KycRequest,
   SetPinRequest,
   UpdateProfileRequest,
@@ -22,7 +23,34 @@ export const profileService = {
     await apiClient.post('/users/me/pin', data)
   },
 
+  async getKyc(): Promise<KycDetails> {
+    const res = await apiClient.get<ApiResponse<KycDetails>>('/users/me/kyc')
+    return res.data.data
+  },
+
   async submitKyc(data: KycRequest): Promise<void> {
     await apiClient.post('/users/me/kyc', data)
+  },
+
+  async uploadProfilePhoto(file: File): Promise<string> {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await apiClient.post<ApiResponse<string>>(
+      '/users/me/profile-photo',
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    )
+    return res.data.data
+  },
+
+  async uploadDocumentPhoto(file: File): Promise<string> {
+    const formData = new FormData()
+    formData.append('file', file)
+    const res = await apiClient.post<ApiResponse<string>>(
+      '/users/me/kyc/document-photo',
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    )
+    return res.data.data
   },
 }

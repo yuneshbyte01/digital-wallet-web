@@ -5,10 +5,25 @@ export interface UserProfile {
   phone: string
   role: string
   status: 'ACTIVE' | 'LOCKED' | 'SUSPENDED'
-  kycStatus: 'PENDING' | 'VERIFIED' | 'REJECTED'
-  kycDocType?: string
-  kycDocNumber?: string
+  kycStatus: 'NOT_SUBMITTED' | 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED'
   createdAt: string
+}
+
+export interface KycDetails {
+  dateOfBirth: string
+  address: string
+  fatherName: string
+  motherName: string
+  grandfatherName: string
+  maritalStatus: 'SINGLE' | 'MARRIED'
+  spouseName?: string
+  spousePhone?: string
+  documentType: string
+  documentId: string
+  documentIssueDate: string
+  documentIssuedPlace: string
+  kycStatus: 'NOT_SUBMITTED' | 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED'
+  rejectionReason?: string
 }
 
 export interface UpdateProfileRequest {
@@ -21,8 +36,18 @@ export interface SetPinRequest {
 }
 
 export interface KycRequest {
-  docType: string
-  docNumber: string
+  dateOfBirth: string
+  address: string
+  fatherName: string
+  motherName: string
+  grandfatherName: string
+  maritalStatus: string
+  spouseName?: string
+  spousePhone?: string
+  documentType: string
+  documentId: string
+  documentIssueDate: string
+  documentIssuedPlace: string
 }
 
 export interface ApiResponse<T> {
