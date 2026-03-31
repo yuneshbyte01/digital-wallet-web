@@ -4,7 +4,7 @@ import { registerSchema, type RegisterInput } from '../schemas/auth.schemas'
 import { useRegister } from '../hooks/useAuth'
 import { Input } from '@/shared/components/ui/Input'
 import { Button } from '@/shared/components/ui/Button'
-import { faUser, faEnvelope, faLock, faPhone } from '@fortawesome/free-solid-svg-icons'
+import { faUser, faEnvelope, faLock, faPhone, faKey } from '@fortawesome/free-solid-svg-icons'
 import { Link } from 'react-router-dom'
 
 export function RegisterForm() {
@@ -37,10 +37,19 @@ export function RegisterForm() {
       <Input
         label="Email"
         type="email"
-        placeholder="you@example.com"
+        placeholder="you@gmail.com"
         leftIcon={faEnvelope}
         error={errors.email?.message}
         {...register('email')}
+      />
+
+      <Input
+        label="Phone"
+        type="tel"
+        placeholder="98XXXXXXXX — no +977 prefix"
+        leftIcon={faPhone}
+        error={errors.phone?.message}
+        {...register('phone')}
       />
 
       <Input
@@ -53,19 +62,33 @@ export function RegisterForm() {
       />
 
       <Input
-        label="Phone"
-        type="tel"
-        placeholder="98XXXXXXXX"
-        leftIcon={faPhone}
-        error={errors.phone?.message}
-        {...register('phone')}
+        label="Transaction PIN"
+        type="password"
+        placeholder="4-digit PIN for transfers"
+        leftIcon={faKey}
+        error={errors.pin?.message}
+        {...register('pin')}
       />
 
-      <Button
-        type="submit"
-        className="w-full"
-        isLoading={register_.isPending}
-      >
+      <div>
+        <label className="block text-sm font-medium text-slate-700 mb-1.5">
+          Gender
+        </label>
+        <select
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+          {...register('gender')}
+        >
+          <option value="">Select gender</option>
+          <option value="MALE">Male</option>
+          <option value="FEMALE">Female</option>
+          <option value="OTHER">Other</option>
+        </select>
+        {errors.gender && (
+          <p className="mt-1.5 text-xs text-red-500">{errors.gender.message}</p>
+        )}
+      </div>
+
+      <Button type="submit" className="w-full" isLoading={register_.isPending}>
         Create account
       </Button>
 

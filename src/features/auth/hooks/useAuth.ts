@@ -11,18 +11,23 @@ export function useLogin() {
   const toast = useToast()
 
   return useMutation({
-    mutationFn: (data: LoginInput) => authService.login(data),
+    mutationFn: (data: LoginInput) => {
+      const isPhone = /^\d{10}$/.test(data.identifier)
+      return authService.login({
+        identifier: data.identifier,
+        ...(isPhone ? { pin: data.pin } : { password: data.password }),
+      })
+    },
     onSuccess: (res) => {
       setTokens(res.accessToken, res.refreshToken)
       setUser({
         id: res.userId,
         email: res.email,
         fullName: res.email,
-        role: res.role as never,
+        role: res.role as 'USER' | 'ADMIN' | 'COMPLIANCE_OFFICER',
         kycStatus: 'PENDING',
         status: 'ACTIVE',
       })
-      // Redirect based on role
       if (res.role === 'ADMIN') {
         navigate('/admin/users', { replace: true })
       } else if (res.role === 'COMPLIANCE_OFFICER') {
@@ -33,9 +38,11 @@ export function useLogin() {
     },
     onError: (err: Error & { status?: number }) => {
       if (err.status === 423) {
-        toast.error('Account is locked — contact support')
+        toast.error(err.message || 'Account locked — try again later')
+      } else if (err.status === 401) {
+        toast.error(err.message || 'Invalid credentials')
       } else {
-        toast.error('Invalid email or password')
+        toast.error(err.message || 'Login failed — please try again')
       }
     },
   })
@@ -53,7 +60,7 @@ export function useRegister() {
     },
     onError: (err: Error & { status?: number }) => {
       if (err.status === 409) {
-        toast.error('An account with this email already exists')
+        toast.error('Email or phone already registered')
       } else {
         toast.error('Registration failed — please try again')
       }

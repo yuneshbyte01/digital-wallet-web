@@ -1,13 +1,16 @@
-export interface LoginRequest {
-  email: string
-  password: string
-}
-
 export interface RegisterRequest {
   fullName: string
   email: string
   password: string
   phone: string
+  pin: string
+  gender: 'MALE' | 'FEMALE' | 'OTHER'
+}
+
+export interface LoginRequest {
+  identifier: string
+  password?: string
+  pin?: string
 }
 
 export interface AuthResponse {
