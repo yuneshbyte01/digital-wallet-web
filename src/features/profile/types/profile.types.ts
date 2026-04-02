@@ -3,27 +3,36 @@ export interface UserProfile {
   fullName: string
   email: string
   phone: string
+  gender: string
   role: string
   status: 'ACTIVE' | 'LOCKED' | 'SUSPENDED'
   kycStatus: 'NOT_SUBMITTED' | 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED'
+  profilePictureUrl: string | null
+  lastLoginAt: string
   createdAt: string
 }
 
 export interface KycDetails {
+  id: string
+  userId: string
   dateOfBirth: string
   address: string
   fatherName: string
   motherName: string
   grandfatherName: string
   maritalStatus: 'SINGLE' | 'MARRIED'
-  spouseName?: string
-  spousePhone?: string
+  spouseName?: string | null
+  spousePhone?: string | null
   documentType: string
   documentId: string
   documentIssueDate: string
   documentIssuedPlace: string
+  documentPicturePath: string | null
   kycStatus: 'NOT_SUBMITTED' | 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED'
-  rejectionReason?: string
+  rejectionReason?: string | null
+  submittedAt?: string | null
+  reviewedAt?: string | null
+  createdAt?: string
 }
 
 export interface UpdateProfileRequest {

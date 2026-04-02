@@ -7,7 +7,7 @@ interface User {
   email: string
   fullName: string
   role: Role
-  kycStatus: 'PENDING' | 'VERIFIED' | 'REJECTED'
+  kycStatus: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'NOT_SUBMITTED' | 'UNDER_REVIEW' | 'APPROVED'
   status: 'ACTIVE' | 'LOCKED' | 'SUSPENDED'
 }
 
@@ -35,17 +35,17 @@ export const useAuthStore = create<AuthState>()(
 
       setUser: (user) => set({ user }),
 
-      logout: () =>
+      logout: () => {
         set({
           accessToken: null,
           refreshToken: null,
           user: null,
           isAuthenticated: false,
-        }),
+        })
+        useAuthStore.persist.clearStorage()
+      },
     }),
-    {
-      name: 'hamro-paisa-auth',
-    }
+    { name: 'hamro-paisa-auth' }
   )
 )
 
