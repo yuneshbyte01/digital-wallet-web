@@ -5,6 +5,8 @@ import type {
   AdminWallet,
   ApiResponse,
   AuditLog,
+  KycDetailResponse,
+  KycReviewRequest,
   PagedResponse,
 } from '../types/admin.types'
 
@@ -25,14 +27,11 @@ export const adminService = {
     await apiClient.put(`/admin/users/${userId}/lock`)
   },
 
-  async updateKycStatus(
-  userId: string,
-  status: 'VERIFIED' | 'REJECTED'
-): Promise<void> {
-  await apiClient.put(`/admin/users/${userId}/kyc-status`, null, {
-    params: { status },
-  })
-},
+  async updateKycStatus(userId: string, status: 'VERIFIED' | 'REJECTED'): Promise<void> {
+    await apiClient.put(`/admin/users/${userId}/kyc-status`, null, {
+      params: { status },
+    })
+  },
 
   // ── Wallets ────────────────────────────────────────────────────────────
   async getWallets(page: number = 0, size: number = 20): Promise<PagedResponse<AdminWallet>> {
@@ -57,6 +56,28 @@ export const adminService = {
 
   async reverseTransfer(transferId: string): Promise<void> {
     await apiClient.put(`/admin/transfers/${transferId}/reversal`)
+  },
+
+  // ── KYC ────────────────────────────────────────────────────────────────
+  async getPendingKyc(page: number = 0, size: number = 20): Promise<PagedResponse<KycDetailResponse>> {
+    const res = await apiClient.get<ApiResponse<PagedResponse<KycDetailResponse>>>(
+      '/admin/kyc/pending',
+      { params: { page, size } }
+    )
+    return res.data.data
+  },
+
+  async getKycByUser(userId: string): Promise<KycDetailResponse> {
+    const res = await apiClient.get<ApiResponse<KycDetailResponse>>(`/admin/kyc/${userId}`)
+    return res.data.data
+  },
+
+  async reviewKyc(userId: string, data: KycReviewRequest): Promise<KycDetailResponse> {
+    const res = await apiClient.put<ApiResponse<KycDetailResponse>>(
+      `/admin/kyc/${userId}/review`,
+      data
+    )
+    return res.data.data
   },
 
   // ── Compliance ─────────────────────────────────────────────────────────

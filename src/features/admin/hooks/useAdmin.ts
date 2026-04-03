@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { adminService } from '../services/admin.service'
 import { queryKeys } from '@/shared/lib/queryKeys'
 import { useToast } from '@/shared/hooks/useToast'
+import type { KycReviewRequest } from '../types/admin.types'
 
 export function useAdminUsers(page: number = 0) {
   return useQuery({
@@ -93,5 +94,38 @@ export function useFlaggedAccounts() {
   return useQuery({
     queryKey: queryKeys.admin.flagged(),
     queryFn: () => adminService.getFlaggedAccounts(),
+  })
+}
+
+export function usePendingKyc(page: number = 0) {
+  return useQuery({
+    queryKey: ['admin', 'kyc', 'pending', page],
+    queryFn: () => adminService.getPendingKyc(page),
+  })
+}
+
+export function useKycByUser(userId: string) {
+  return useQuery({
+    queryKey: ['admin', 'kyc', userId],
+    queryFn: () => adminService.getKycByUser(userId),
+    enabled: !!userId,
+  })
+}
+
+export function useReviewKyc() {
+  const queryClient = useQueryClient()
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: ({ userId, data }: { userId: string; data: KycReviewRequest }) =>
+      adminService.reviewKyc(userId, data),
+    onSuccess: (_, { data }) => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'kyc'] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.users(0) })
+      toast.success(
+        data.status === 'APPROVED' ? 'KYC approved successfully' : 'KYC rejected successfully'
+      )
+    },
+    onError: () => toast.error('Failed to review KYC'),
   })
 }

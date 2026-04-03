@@ -20,6 +20,7 @@ import AdminTransfersPage from '@/features/admin/pages/AdminTransfersPage'
 import AuditLogsPage from '@/features/admin/pages/AuditLogsPage'
 import FlaggedAccountsPage from '@/features/admin/pages/FlaggedAccountsPage'
 import NotFoundPage from '@/shared/components/NotFoundPage'
+import AdminKycPage from '@/features/admin/pages/AdminKycPage'
 
 function RootRedirect() {
   const user = useAuthStore((state) => state.user)
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
               { path: '/admin/users',     element: <AdminUsersPage /> },
               { path: '/admin/wallets',   element: <AdminWalletsPage /> },
               { path: '/admin/transfers', element: <AdminTransfersPage /> },
+              { path: '/admin/kyc', element: <AdminKycPage /> },
             ],
           },
 

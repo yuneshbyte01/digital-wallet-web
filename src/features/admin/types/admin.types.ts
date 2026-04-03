@@ -5,7 +5,7 @@ export interface AdminUser {
   phone: string
   role: string
   status: 'ACTIVE' | 'LOCKED' | 'SUSPENDED'
-  kycStatus: 'PENDING' | 'VERIFIED' | 'REJECTED'
+  kycStatus: 'NOT_SUBMITTED' | 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED'
   createdAt: string
 }
 
@@ -35,6 +35,34 @@ export interface AuditLog {
   ipAddress: string
   userAgent: string
   createdAt: string
+}
+
+export interface KycDetailResponse {
+  id: string
+  userId: string
+  dateOfBirth: string
+  address: string
+  fatherName: string
+  motherName: string
+  grandfatherName: string
+  maritalStatus: string
+  spouseName: string | null
+  spousePhone: string | null
+  documentType: string
+  documentId: string
+  documentIssueDate: string
+  documentIssuedPlace: string
+  documentPicturePath: string | null
+  kycStatus: string
+  submittedAt: string
+  reviewedAt: string | null
+  rejectionReason: string | null
+  createdAt: string
+}
+
+export interface KycReviewRequest {
+  status: 'APPROVED' | 'REJECTED'
+  rejectionReason?: string
 }
 
 export interface PagedResponse<T> {

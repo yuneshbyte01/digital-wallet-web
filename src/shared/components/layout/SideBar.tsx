@@ -11,6 +11,7 @@ import {
   faArrowRightFromBracket,
   faUsers,
   faClockRotateLeft,
+  faIdCard,
 } from '@fortawesome/free-solid-svg-icons'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { ROLES } from '@/shared/constants/app.constants'
@@ -39,9 +40,9 @@ export function Sidebar() {
     navigate('/login', { replace: true })
   }
 
-  const isAdmin       = user?.role === ROLES.ADMIN
-  const isCompliance  = user?.role === ROLES.COMPLIANCE_OFFICER
-  const isUser        = user?.role === ROLES.USER
+  const isAdmin = user?.role === ROLES.ADMIN
+  const isCompliance = user?.role === ROLES.COMPLIANCE_OFFICER
+  const isUser = user?.role === ROLES.USER
 
   return (
     <aside className="w-60 min-h-screen bg-white border-r border-slate-100 flex flex-col">
@@ -95,6 +96,10 @@ export function Sidebar() {
             <NavLink to="/admin/transfers" className={navLinkClass}>
               <FontAwesomeIcon icon={faClockRotateLeft} className="w-4 h-4" />
               Transfers
+            </NavLink>
+            <NavLink to="/admin/kyc" className={navLinkClass}>
+              <FontAwesomeIcon icon={faIdCard} className="w-4 h-4" />
+              KYC Reviews
             </NavLink>
             <NavLink to="/profile" className={navLinkClass}>
               <FontAwesomeIcon icon={faUser} className="w-4 h-4" />
