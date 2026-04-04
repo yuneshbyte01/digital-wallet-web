@@ -9,6 +9,7 @@ const TRUSTED_DOMAINS = [
   'proton.me',
   'yahoo.com',
   'yahoo.co.uk',
+  'example.com',
 ]
 
 const trustedEmail = z
@@ -27,14 +28,10 @@ export const registerSchema = z.object({
     .min(8, 'Password must be at least 8 characters')
     .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
     .regex(/[0-9]/, 'Must contain at least one number'),
-  phone: z
-    .string()
-    .regex(/^\d{10}$/, 'Must be exactly 10 digits — no +977 prefix'),
-  pin: z
-    .string()
-    .regex(/^\d{4}$/, 'PIN must be exactly 4 digits'),
+  phone: z.string().regex(/^\d{10}$/, 'Must be exactly 10 digits — no +977 prefix'),
+  pin: z.string().regex(/^\d{4}$/, 'PIN must be exactly 4 digits'),
   gender: z.enum(['MALE', 'FEMALE', 'OTHER'], {
-  error: 'Please select a gender',
+    error: 'Please select a gender',
   }),
 })
 
@@ -57,5 +54,51 @@ export const loginSchema = z
     }
   })
 
-export type RegisterInput = z.infer<typeof registerSchema>
-export type LoginInput    = z.infer<typeof loginSchema>
+export const forgotPasswordSchema = z.object({
+  email: trustedEmail,
+})
+
+export const resetPasswordSchema = z
+  .object({
+    email: trustedEmail,
+    otp: z
+      .string()
+      .length(6, 'OTP must be exactly 6 digits')
+      .regex(/^\d{6}$/, 'OTP must be digits only'),
+    newPassword: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
+      .regex(/[0-9]/, 'Must contain at least one number'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+
+export const forgotPinSchema = z.object({
+  phone: z.string().regex(/^\d{10}$/, 'Must be exactly 10 digits — no +977 prefix'),
+})
+
+export const resetPinSchema = z
+  .object({
+    phone: z.string().regex(/^\d{10}$/, 'Must be exactly 10 digits'),
+    otp: z
+      .string()
+      .length(6, 'OTP must be exactly 6 digits')
+      .regex(/^\d{6}$/, 'OTP must be digits only'),
+    newPin: z.string().regex(/^\d{4}$/, 'PIN must be exactly 4 digits'),
+    confirmPin: z.string(),
+  })
+  .refine((data) => data.newPin === data.confirmPin, {
+    message: 'PINs do not match',
+    path: ['confirmPin'],
+  })
+
+export type RegisterInput       = z.infer<typeof registerSchema>
+export type LoginInput          = z.infer<typeof loginSchema>
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
+export type ResetPasswordInput  = z.infer<typeof resetPasswordSchema>
+export type ForgotPinInput      = z.infer<typeof forgotPinSchema>
+export type ResetPinInput       = z.infer<typeof resetPinSchema>

@@ -21,6 +21,26 @@ export interface AuthResponse {
   role: string
 }
 
+export interface ForgotPasswordRequest {
+  email: string
+}
+
+export interface ResetPasswordRequest {
+  email: string
+  otp: string
+  newPassword: string
+}
+
+export interface ForgotPinRequest {
+  phone: string
+}
+
+export interface ResetPinRequest {
+  phone: string
+  otp: string
+  newPin: string
+}
+
 export interface ApiResponse<T> {
   status: number
   message: string

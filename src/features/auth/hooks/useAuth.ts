@@ -3,7 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { authService } from '../services/auth.service'
 import { useAuthStore } from '../store/auth.store'
 import { useToast } from '@/shared/hooks/useToast'
-import type { LoginInput, RegisterInput } from '../schemas/auth.schemas'
+import type {
+  ForgotPasswordInput,
+  ForgotPinInput,
+  LoginInput,
+  RegisterInput,
+  ResetPasswordInput,
+  ResetPinInput,
+} from '../schemas/auth.schemas'
 
 export function useLogin() {
   const { setTokens, setUser } = useAuthStore()
@@ -81,6 +88,80 @@ export function useLogout() {
     },
     onError: () => {
       toast.error('Logout failed — session cleared locally')
+    },
+  })
+}
+
+export function useForgotPassword() {
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (data: ForgotPasswordInput) => authService.forgotPassword(data),
+    onSuccess: (message) => {
+      toast.success(message || 'OTP sent to your email')
+    },
+    onError: () => toast.error('Failed to send OTP — check your email and try again'),
+  })
+}
+
+export function useResetPassword() {
+  const navigate = useNavigate()
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (data: ResetPasswordInput) =>
+      authService.resetPassword({
+        email: data.email,
+        otp: data.otp,
+        newPassword: data.newPassword,
+      }),
+    onSuccess: () => {
+      toast.success('Password reset successfully — please log in')
+      navigate('/login', { replace: true })
+    },
+    onError: (err: Error & { status?: number }) => {
+      if (err.status === 400) {
+        toast.error('Invalid or expired OTP — request a new one')
+      } else {
+        toast.error('Password reset failed — please try again')
+      }
+    },
+  })
+}
+
+export function useForgotPin() {
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (data: ForgotPinInput) => authService.forgotPin(data),
+    onSuccess: (message) => {
+      toast.success(message || 'OTP sent to your registered email')
+    },
+    onError: () => toast.error('Failed to send OTP — check your phone number and try again'),
+  })
+}
+
+export function useResetPin() {
+  const navigate = useNavigate()
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (data: ResetPinInput) =>
+      authService.resetPin({
+        phone: data.phone,
+        otp: data.otp,
+        newPin: data.newPin,
+      }),
+    onSuccess: () => {
+      toast.success('PIN reset successfully — please log in')
+      navigate('/login', { replace: true })
+    },
+    onError: (err: Error & { status?: number }) => {
+      if (err.status === 400) {
+        toast.error('Invalid or expired OTP — request a new one')
+      } else {
+        toast.error('PIN reset failed — please try again')
+      }
     },
   })
 }

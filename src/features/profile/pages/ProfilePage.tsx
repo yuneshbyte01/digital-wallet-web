@@ -2,7 +2,8 @@ import { Spinner } from '@/shared/components/ui/Spinner'
 import { useProfile } from '../hooks/useProfile'
 import { UpdateProfileForm } from '../components/UpdateProfileForm'
 import { KycForm } from '../components/KycForm'
-import { SetPinForm } from '../components/SetPinForm'
+import { ChangePasswordForm } from '../components/ChangePasswordForm'
+import { ChangePinForm } from '../components/ChangePinForm'
 
 export default function ProfilePage() {
   const { data: profile, isLoading } = useProfile()
@@ -28,7 +29,9 @@ export default function ProfilePage() {
 
       <KycForm profile={profile} />
 
-      <SetPinForm />
+      <ChangePasswordForm />
+
+      <ChangePinForm />
     </div>
   )
 }

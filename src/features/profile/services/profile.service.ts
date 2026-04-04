@@ -1,9 +1,10 @@
 import apiClient from '@/shared/lib/axios'
 import type {
   ApiResponse,
+  ChangePasswordRequest,
+  ChangePinRequest,
   KycDetails,
   KycRequest,
-  SetPinRequest,
   UpdateProfileRequest,
   UserProfile,
 } from '../types/profile.types'
@@ -19,8 +20,12 @@ export const profileService = {
     return res.data.data
   },
 
-  async setPin(data: SetPinRequest): Promise<void> {
-    await apiClient.post('/users/me/pin', data)
+  async changePassword(data: ChangePasswordRequest): Promise<void> {
+    await apiClient.put('/users/me/password', data)
+  },
+
+  async changePin(data: ChangePinRequest): Promise<void> {
+    await apiClient.put('/users/me/pin', data)
   },
 
   async getKyc(): Promise<KycDetails> {

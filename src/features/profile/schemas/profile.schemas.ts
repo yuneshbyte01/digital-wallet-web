@@ -5,14 +5,38 @@ export const updateProfileSchema = z.object({
   phone: z.string().regex(/^\d{10}$/, 'Phone must be exactly 10 digits'),
 })
 
-export const setPinSchema = z
+export const changePasswordSchema = z
   .object({
-    pin: z.string().regex(/^\d{4,6}$/, 'PIN must be 4–6 digits'),
+    currentPassword: z.string().min(1, 'Current password is required'),
+    newPassword: z
+      .string()
+      .min(8, 'Password must be at least 8 characters')
+      .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
+      .regex(/[0-9]/, 'Must contain at least one number'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: 'New password must be different from current password',
+    path: ['newPassword'],
+  })
+
+export const changePinSchema = z
+  .object({
+    currentPin: z.string().min(1, 'Current PIN is required'),
+    newPin:     z.string().regex(/^\d{4,6}$/, 'PIN must be 4–6 digits'),
     confirmPin: z.string(),
   })
-  .refine((data) => data.pin === data.confirmPin, {
+  .refine((data) => data.newPin === data.confirmPin, {
     message: 'PINs do not match',
     path: ['confirmPin'],
+  })
+  .refine((data) => data.currentPin !== data.newPin, {
+    message: 'New PIN must be different from current PIN',
+    path: ['newPin'],
   })
 
 export const kycSchema = z
@@ -40,6 +64,7 @@ export const kycSchema = z
     { message: 'Spouse name is required when married', path: ['spouseName'] }
   )
 
-export type UpdateProfileInput = z.infer<typeof updateProfileSchema>
-export type SetPinInput        = z.infer<typeof setPinSchema>
-export type KycInput           = z.infer<typeof kycSchema>
+export type UpdateProfileInput  = z.infer<typeof updateProfileSchema>
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
+export type ChangePinInput      = z.infer<typeof changePinSchema>
+export type KycInput            = z.infer<typeof kycSchema>

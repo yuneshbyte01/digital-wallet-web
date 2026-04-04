@@ -40,8 +40,14 @@ export interface UpdateProfileRequest {
   phone: string
 }
 
-export interface SetPinRequest {
-  pin: string
+export interface ChangePasswordRequest {
+  currentPassword: string
+  newPassword: string
+}
+
+export interface ChangePinRequest {
+  currentPin: string
+  newPin: string
 }
 
 export interface KycRequest {

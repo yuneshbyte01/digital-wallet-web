@@ -3,7 +3,12 @@ import { queryKeys } from '@/shared/lib/queryKeys'
 import { profileService } from '../services/profile.service'
 import { useToast } from '@/shared/hooks/useToast'
 import { useAuthStore } from '@/features/auth/store/auth.store'
-import type { KycRequest, UpdateProfileRequest } from '../types/profile.types'
+import type {
+  ChangePasswordRequest,
+  ChangePinRequest,
+  KycRequest,
+  UpdateProfileRequest,
+} from '../types/profile.types'
 
 export function useProfile() {
   return useQuery({
@@ -42,13 +47,35 @@ export function useUpdateProfile() {
   })
 }
 
-export function useSetPin() {
+export function useChangePassword() {
   const toast = useToast()
 
   return useMutation({
-    mutationFn: (data: { pin: string }) => profileService.setPin(data),
-    onSuccess: () => toast.success('PIN set successfully'),
-    onError: () => toast.error('Failed to set PIN'),
+    mutationFn: (data: ChangePasswordRequest) => profileService.changePassword(data),
+    onSuccess: () => toast.success('Password changed successfully'),
+    onError: (err: Error & { status?: number }) => {
+      if (err.status === 400) {
+        toast.error('Current password is incorrect')
+      } else {
+        toast.error('Failed to change password')
+      }
+    },
+  })
+}
+
+export function useChangePin() {
+  const toast = useToast()
+
+  return useMutation({
+    mutationFn: (data: ChangePinRequest) => profileService.changePin(data),
+    onSuccess: () => toast.success('PIN changed successfully'),
+    onError: (err: Error & { status?: number }) => {
+      if (err.status === 400) {
+        toast.error('Current PIN is incorrect')
+      } else {
+        toast.error('Failed to change PIN')
+      }
+    },
   })
 }
 
