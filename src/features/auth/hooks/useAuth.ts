@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { authService } from '../services/auth.service'
 import { useAuthStore } from '../store/auth.store'
 import { useToast } from '@/shared/hooks/useToast'
+import { profileService } from '@/features/profile/services/profile.service'
 import type {
   ForgotPasswordInput,
   ForgotPinInput,
@@ -25,16 +26,30 @@ export function useLogin() {
         ...(isPhone ? { pin: data.pin } : { password: data.password }),
       })
     },
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
       setTokens(res.accessToken, res.refreshToken)
-      setUser({
-        id: res.userId,
-        email: res.email,
-        fullName: res.email,
-        role: res.role as 'USER' | 'ADMIN' | 'COMPLIANCE_OFFICER',
-        kycStatus: 'PENDING',
-        status: 'ACTIVE',
-      })
+
+      try {
+        const profile = await profileService.getMyProfile()
+        setUser({
+          id: profile.id,
+          email: profile.email,
+          fullName: profile.fullName,
+          role: profile.role as 'USER' | 'ADMIN' | 'COMPLIANCE_OFFICER',
+          kycStatus: profile.kycStatus,
+          status: profile.status,
+        })
+      } catch {
+        setUser({
+          id: res.userId,
+          email: res.email,
+          fullName: res.email,
+          role: res.role as 'USER' | 'ADMIN' | 'COMPLIANCE_OFFICER',
+          kycStatus: 'PENDING',
+          status: 'ACTIVE',
+        })
+      }
+
       if (res.role === 'ADMIN') {
         navigate('/admin/users', { replace: true })
       } else if (res.role === 'COMPLIANCE_OFFICER') {
@@ -65,9 +80,16 @@ export function useRegister() {
       toast.success('Account created — please log in')
       navigate('/login', { replace: true })
     },
-    onError: (err: Error & { status?: number }) => {
+    onError: (err: Error & { status?: number; message?: string }) => {
       if (err.status === 409) {
-        toast.error('Email or phone already registered')
+        const message = err.message?.toLowerCase() ?? ''
+        if (message.includes('email')) {
+          toast.error('This email is already registered')
+        } else if (message.includes('phone')) {
+          toast.error('This phone number is already registered')
+        } else {
+          toast.error('Email or phone already registered')
+        }
       } else {
         toast.error('Registration failed — please try again')
       }
